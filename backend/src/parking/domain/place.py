@@ -25,18 +25,14 @@ class MatchMethod(StrEnum):
 
 
 class Place(DomainModel):
-    place_id: str | None = Field(
-        default=None, description="Internal id once matched to a known spatial entity."
-    )
+    place_id: str | None = Field(default=None, description="Internal id once matched to a known spatial entity.")
     kind: PlaceKind = PlaceKind.UNKNOWN
     context: ParkingContext = ParkingContext.UNKNOWN
     external_ids: dict[str, str] = Field(
         default_factory=dict, description="e.g. {'sf.meter_id': '...', 'nyc.order_no': '...'}"
     )
     representative_point: GeoPoint | None = None
-    geometry_wkt: str | None = Field(
-        default=None, description="WGS84 geometry; PostGIS is the source of truth."
-    )
+    geometry_wkt: str | None = Field(default=None, description="WGS84 geometry; PostGIS is the source of truth.")
     street_side: StreetSide = StreetSide.UNKNOWN
     street_name: str | None = None
     jurisdiction: str | None = Field(default=None, examples=["US-CA-San Francisco"])

@@ -112,7 +112,7 @@ def evaluate(
     bindings = {r.rule_id: rule_binding(r, vehicle) for r in rules}
     for r in rules:
         b = bindings[r.rule_id]
-        if b.binding is Binding.UNKNOWN:
+        if b.binding is Binding.UNKNOWN and r.location_uncertain is None:  # location gaps reported upstream
             missing.append(
                 MissingContext(
                     kind=MissingContextKind.ELIGIBILITY, detail=f"Rule {r.rule_id!r}: {'; '.join(b.reasons)}."
@@ -168,8 +168,7 @@ def evaluate(
         segments.append(_evaluate_segment(a, b, tz, here, vehicle, evidence_sufficient, conflicts))
 
     if not evidence_sufficient and any(
-        s.parking_status is ParkingStatus.UNKNOWN or s.payment_status is PaymentStatus.UNKNOWN
-        for s in segments
+        s.parking_status is ParkingStatus.UNKNOWN or s.payment_status is PaymentStatus.UNKNOWN for s in segments
     ):
         missing.append(
             MissingContext(
@@ -206,7 +205,11 @@ def _describe(a: _Active, vehicle: VehicleProfile) -> str:
     else:
         text = f"{r.rule_type.replace('_', ' ')} ({r.rule_id})"
     if a.binding is Binding.UNKNOWN:
-        text += " — applies unless an unconfirmed exemption holds"
+        text += (
+            f" — may not apply to your space ({r.location_uncertain})"
+            if r.location_uncertain
+            else " — applies unless an unconfirmed exemption holds"
+        )
     if not a.span.certain:
         text += " — assumed in force; could not rule out a holiday"
     return text
@@ -258,9 +261,7 @@ def _evaluate_segment(
                 conflicts[key] = Conflict(
                     evidence_ids=[e for x in binding_payments for e in x.rule.evidence_ids],
                     description="Different hourly prices apply at the same time: "
-                    + ", ".join(
-                        f"{x.rule.rule_id}={_fmt_money(x.rule.price_per_hour)}" for x in binding_payments
-                    ),
+                    + ", ".join(f"{x.rule.rule_id}={_fmt_money(x.rule.price_per_hour)}" for x in binding_payments),
                 )
     elif payments:
         payment = PaymentStatus.CONDITIONAL
@@ -316,9 +317,7 @@ def _aggregate(
     else:
         payment = PaymentStatus.NOT_REQUIRED
 
-    must_leave_by = next(
-        (s.interval.start for s in segments if s.parking_status is ParkingStatus.PROHIBITED), None
-    )
+    must_leave_by = next((s.interval.start for s in segments if s.parking_status is ParkingStatus.PROHIBITED), None)
     recheck_at = segments[1].interval.start if len(segments) > 1 else None
 
     total: Money | None = None
@@ -359,9 +358,7 @@ def _aggregate(
 def _fmt_money(m: Money | None) -> str:
     if m is None:
         return "unpriced"
-    return (
-        f"${m.amount_cents / 100:.2f}" if m.currency == "USD" else f"{m.amount_cents / 100:.2f} {m.currency}"
-    )
+    return f"${m.amount_cents / 100:.2f}" if m.currency == "USD" else f"{m.amount_cents / 100:.2f} {m.currency}"
 
 
 def _seconds(interval: TimeInterval) -> float:

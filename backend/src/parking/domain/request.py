@@ -49,13 +49,17 @@ class VehicleProfile(DomainModel):
     """Default: ordinary passenger vehicle, no permits. Shown to the user and editable — never silent."""
 
     category: VehicleCategory = VehicleCategory.PASSENGER
-    permits: list[str] = Field(
-        default_factory=list, description="Permit names as they appear on signs, e.g. 'Area R'."
-    )
+    permits: list[str] = Field(default_factory=list, description="Permit names as they appear on signs, e.g. 'Area R'.")
     accessible_parking_placard: bool = False
-    customer_or_guest_of: str | None = Field(
-        default=None, description="For private-lot validation conditions."
-    )
+    customer_or_guest_of: str | None = Field(default=None, description="For private-lot validation conditions.")
+
+
+class SideOfSign(StrEnum):
+    """Where the vehicle is relative to the sign pole, as seen by someone *facing* the sign."""
+
+    LEFT = "left"
+    RIGHT = "right"
+    UNKNOWN = "unknown"
 
 
 class CheckRequest(DomainModel):
@@ -66,6 +70,14 @@ class CheckRequest(DomainModel):
         description="Arrival → intended departure, interpreted in the parking location's time zone."
     )
     vehicle: VehicleProfile = Field(default_factory=VehicleProfile)
+    side_of_sign: SideOfSign = Field(
+        default=SideOfSign.UNKNOWN, description="Resolves arrows; asked only when arrows matter."
+    )
+    user_confirms_only_signs: bool = Field(
+        default=False,
+        description="User states the photographed sign stack is the only one governing their space. "
+        "Required (with a complete, legible stack) before a photo-only check may say allowed/not required.",
+    )
     notes: str | None = Field(default=None, max_length=500)
 
     @model_validator(mode="after")

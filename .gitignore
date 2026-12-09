@@ -27,3 +27,6 @@ fixtures/photos/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Local runtime data (uploaded photos etc.)
+backend/.data/

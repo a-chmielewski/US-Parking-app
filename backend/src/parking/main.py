@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from parking.api.checks import router as checks_router
+from parking.api.photos import router as photos_router
 
 app = FastAPI(
     title="U.S. Parking Assistant API",
@@ -12,6 +13,7 @@ app = FastAPI(
         "for a requested stay, with evidence and explicit uncertainty."
     ),
 )
+app.include_router(photos_router)
 app.include_router(checks_router)
 
 

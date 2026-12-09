@@ -3,7 +3,7 @@
 Photograph a parking sign, confirm where you parked and how long you'll stay, and get a clear answer:
 **may I park here** and **do I need to pay** — with the evidence and what's still uncertain.
 
-Status: M1 — deterministic rule engine with fixture cases. The API still returns simulated results; no extraction or data sources yet.
+Status: M2 — photo upload → sign extraction → rule engine → explained decision, end to end. No model provider is connected yet: an offline fixture extractor replays labelled signs, and results are marked simulated.
 
 ## Roadmap
 

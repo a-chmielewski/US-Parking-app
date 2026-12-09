@@ -1,0 +1,70 @@
+# ILLUSTRATIVE cases: no photo, invented sign text in common U.S. styles. They document the labelling format
+# and exercise the interpreter. They are NOT evidence about any real location and are excluded from accuracy
+# reporting. Real cases go in other files with `photo`, `source.url`, `source.license` and `review` filled in.
+
+- id: illus-meter-2hr-except-permit
+  source: {kind: illustrative}
+  location_hint: {state: CA, time_zone: America/Los_Angeles}
+  truth:
+    is_parking_sign_photo: true
+    sign_stack_complete: "yes"
+    meter_or_zone_ids: []
+    panels:
+      - panel_index: 0
+        raw_text: "2 HOUR PARKING 8AM TO 6PM MON THRU SAT EXCEPT VEHICLES WITH AREA R PERMITS"
+        kind: maximum_stay
+        arrow: none
+        legibility: clear
+        max_stay_minutes: 120
+        exempt_permits: ["Area R"]
+        windows: [{days: [Mon, Tue, Wed, Thu, Fri, Sat], start: "08:00", end: "18:00"}]
+      - panel_index: 1
+        raw_text: "PAY AT METER 9AM-6PM MON-SAT $3.00 PER HOUR"
+        kind: payment_required
+        arrow: none
+        legibility: clear
+        price_per_hour_cents: 300
+        windows: [{days: [Mon, Tue, Wed, Thu, Fri, Sat], start: "09:00", end: "18:00"}]
+
+- id: illus-street-cleaning-and-meter-with-arrows
+  source: {kind: illustrative}
+  location_hint: {state: NY, time_zone: America/New_York}
+  truth:
+    is_parking_sign_photo: true
+    sign_stack_complete: "yes"
+    meter_or_zone_ids: []
+    panels:
+      - panel_index: 0
+        raw_text: "NO PARKING 8AM-9:30AM TUESDAY"
+        kind: parking_prohibited
+        arrow: both
+        legibility: clear
+        windows: [{days: [Tue], start: "08:00", end: "09:30"}]
+      - panel_index: 1
+        raw_text: "2 HOUR METERED PARKING 9AM-7PM EXCEPT SUNDAY"
+        kind: payment_required
+        arrow: left
+        legibility: clear
+        max_stay_minutes: 120
+        windows: [{days: [Mon, Tue, Wed, Thu, Fri, Sat], start: "09:00", end: "19:00"}]
+      - panel_index: 2
+        raw_text: "NO STANDING ANYTIME"
+        kind: stopping_prohibited
+        arrow: right
+        legibility: clear
+        applies_at_all_times: true
+
+- id: illus-partially-unreadable-tow-away
+  source: {kind: illustrative}
+  location_hint: {state: CA, time_zone: America/Los_Angeles}
+  truth:
+    is_parking_sign_photo: true
+    sign_stack_complete: "no"
+    meter_or_zone_ids: []
+    panels:
+      - panel_index: 0
+        raw_text: "TOW-AWAY NO STOPPING [?]AM-[?]AM MON-FRI"
+        kind: stopping_prohibited
+        arrow: none
+        legibility: partial
+        unreadable_parts: ["start and end hours"]

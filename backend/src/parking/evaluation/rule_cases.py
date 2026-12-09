@@ -75,9 +75,7 @@ def build_rule(raw: dict[str, Any], time_zone: str) -> Rule:
     raw = dict(raw)
     schedule = dict(raw.get("schedule") or {})
     schedule.setdefault("time_zone", time_zone)
-    schedule["windows"] = [
-        {**w, "days": parse_days(w.get("days", "all"))} for w in schedule.get("windows", [])
-    ]
+    schedule["windows"] = [{**w, "days": parse_days(w.get("days", "all"))} for w in schedule.get("windows", [])]
     raw["schedule"] = schedule
     raw.setdefault("evidence_ids", [f"ev-{raw['rule_id']}"])
     if isinstance(raw.get("price_per_hour"), int):
@@ -103,9 +101,7 @@ def run_case(case: dict[str, Any]) -> Evaluation:
     tz = ZoneInfo(tz_name)
     start, end = (_local(s, tz) for s in case["stay"])
     stay = LocalizedInterval(start=start, end=end, time_zone=tz_name)
-    holidays = {
-        k: frozenset(date.fromisoformat(str(d)) for d in v) for k, v in (case.get("holidays") or {}).items()
-    }
+    holidays = {k: frozenset(date.fromisoformat(str(d)) for d in v) for k, v in (case.get("holidays") or {}).items()}
     return evaluate(
         [build_rule(r, tz_name) for r in case.get("rules") or []],
         stay,

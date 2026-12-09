@@ -113,9 +113,7 @@ class EvidenceSummary(DomainModel):
 
 class Decision(DomainModel):
     decision_id: str
-    evaluated_at: AwareDatetime = Field(
-        description="'Evaluated as of' — future unannounced changes not covered."
-    )
+    evaluated_at: AwareDatetime = Field(description="'Evaluated as of' — future unannounced changes not covered.")
     simulated: bool = Field(default=False, description="True for mock/fixture output. Never shown as real.")
 
     evaluated_interval: LocalizedInterval
@@ -128,12 +126,8 @@ class Decision(DomainModel):
 
     total_price: Money | None = Field(default=None, description="Only if verified tariff supports it.")
     max_stay_minutes: int | None = None
-    must_leave_by: AwareDatetime | None = Field(
-        default=None, description="Earliest applicable departure deadline."
-    )
-    recheck_at: AwareDatetime | None = Field(
-        default=None, description="Next known rule change or freshness limit."
-    )
+    must_leave_by: AwareDatetime | None = Field(default=None, description="Earliest applicable departure deadline.")
+    recheck_at: AwareDatetime | None = Field(default=None, description="Next known rule change or freshness limit.")
 
     answer_mode: AnswerMode
     confidence: ConfidenceCategory

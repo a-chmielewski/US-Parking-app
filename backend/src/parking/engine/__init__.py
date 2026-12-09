@@ -3,4 +3,6 @@
 from parking.engine.evaluate import Evaluation, evaluate
 from parking.engine.schedule import HolidayCalendars
 
-__all__ = ["Evaluation", "HolidayCalendars", "evaluate"]
+ENGINE_VERSION = "engine-v1"
+
+__all__ = ["ENGINE_VERSION", "Evaluation", "HolidayCalendars", "evaluate"]

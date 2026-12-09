@@ -89,6 +89,11 @@ class Rule(DomainModel):
         default_factory=list, description="For EXCEPTION/SUSPENSION: the rules it modifies."
     )
     is_temporary: bool = False
+    location_uncertain: str | None = Field(
+        default=None,
+        description="Why this rule may not cover the vehicle's exact space (e.g. arrow direction unresolved). "
+        "Such rules yield conditional outcomes instead of definite ones.",
+    )
 
     evidence_ids: list[str] = Field(min_length=1, description="Every rule must trace back to evidence.")
     source_version: str | None = None

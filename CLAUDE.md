@@ -13,13 +13,21 @@ do not present open choices as settled.
   - `parking/domain/` — domain records (Request, Place, Evidence, Rule, Decision, Coverage, Source registry).
   - `parking/engine/` — deterministic rule evaluation (no I/O, no model calls): schedule expansion,
     vehicle binding, suspensions, time limits, stay segmentation. Assumptions are documented in module docstrings.
-  - `parking/evaluation/` — fixture-case loader/checker (`rule_cases.py`); later the labelled real-world harness.
-  - `parking/api/` — HTTP routes. The Pydantic models are the authoritative API contract.
+  - `parking/extraction/` — provider-neutral sign-extraction schema (`schema.py`), versioned prompt (`prompt.py`),
+    `SignExtractor` protocol + validation (`base.py`), offline `FixtureExtractor` (replays labels; simulated).
+    Real model adapters implement `SignExtractor` and are selected via `PARKING_EXTRACTOR` in `settings.py`.
+  - `parking/interpret/` — validated sign observations → Evidence + Rules (arrows, legibility, completeness).
+  - `parking/pipeline.py` + `parking/decide.py` — check flow and user-facing Decision (explanation, next actions).
+  - `parking/evaluation/` — rule-case checker (`rule_cases.py`) and extraction-vs-label comparison (`extraction_eval.py`).
+  - `parking/api/` — HTTP routes (`/v1/photos`, `/v1/checks`). The Pydantic models are the authoritative API contract.
 - `contract/openapi.json` — exported OpenAPI schema; the mobile TS client is generated from it. Regenerate after any
   API/model change: `cd backend && uv run python scripts/export_openapi.py`.
 - `mobile/` — Expo + React Native + TypeScript (not yet scaffolded; milestone M3).
 - `fixtures/cases/*.yaml` — hand-written rule-evaluation cases (format in `rule_cases.py` docstring). Add a
-  case for every bug fixed or scenario supported; `fixtures/photos/` — sign photos (not committed by default).
+  case for every bug fixed or scenario supported.
+- `fixtures/signs/*.yaml` — labelled sign photos (format in `extraction/sign_cases.py`); record source URL and
+  licence for every real photo. `fixtures/photos/` holds the images (gitignored). `00_illustrative.yaml` is invented
+  text for format/tests only — never count it in accuracy.
 - `docs/` — briefs and design notes.
 
 ## Commands (from `backend/`)
@@ -27,6 +35,7 @@ do not present open choices as settled.
 - `uv sync` — install
 - `uv run pytest` — tests
 - `uv run ruff check . && uv run ruff format --check .` — lint/format
+- `uv run python scripts/eval_extraction.py` — per-field extraction accuracy vs labelled signs
 - `uv run uvicorn parking.main:app --reload --host 0.0.0.0` — dev server (use LAN IP from a phone; phone localhost ≠ laptop)
 
 ## Non-negotiable domain rules

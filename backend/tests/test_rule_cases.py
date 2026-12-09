@@ -18,9 +18,7 @@ def test_cases_found():
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
 def test_case(case):
     ev, errors = check_case(case)
-    assert not errors, (
-        f"{case['_file']}::{case['id']}\n" + "\n".join(errors) + "\nsummary:\n" + "\n".join(ev.summary)
-    )
+    assert not errors, f"{case['_file']}::{case['id']}\n" + "\n".join(errors) + "\nsummary:\n" + "\n".join(ev.summary)
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])

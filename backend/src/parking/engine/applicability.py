@@ -53,6 +53,9 @@ def rule_binding(rule: Rule, vehicle: VehicleProfile) -> BindingResult:
                 Binding.UNKNOWN, ["accessible placard held; whether it exempts this rule is not established"]
             )
 
+    if rule.location_uncertain is not None:
+        return BindingResult(Binding.UNKNOWN, [f"may not apply to your space: {rule.location_uncertain}"])
+
     return BindingResult(Binding.BINDS)
 
 

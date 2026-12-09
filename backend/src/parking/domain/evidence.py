@@ -28,9 +28,7 @@ class Applicability(StrEnum):
 class EvidenceTimestamps(DomainModel):
     """Kept distinct on purpose. Leave a field None when the source does not supply it — never invent."""
 
-    observed_at: AwareDatetime | None = Field(
-        default=None, description="When someone saw it at the curb/photo."
-    )
+    observed_at: AwareDatetime | None = Field(default=None, description="When someone saw it at the curb/photo.")
     retrieved_at: AwareDatetime | None = Field(default=None, description="When we downloaded it.")
     source_updated_at: AwareDatetime | None = Field(default=None, description="Source's own update time.")
     effective_from: AwareDatetime | None = None
