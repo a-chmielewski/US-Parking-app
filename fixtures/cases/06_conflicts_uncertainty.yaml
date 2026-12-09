@@ -1,0 +1,85 @@
+# Conflicts and partial evidence. 2026-12-07 is a Monday.
+
+- id: conflicting-prices-surfaced
+  description: Two payment rules with different prices → still required, but no price and an explicit conflict.
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: meter-city
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 200
+    - rule_id: meter-provider
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 300
+  expect:
+    payment: required
+    total_price_cents: null
+    conflicts: 1
+    missing_context: [conflict]
+
+- id: agreeing-prices-no-conflict
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: meter-city
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 200
+    - rule_id: meter-provider
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 200
+  expect:
+    total_price_cents: 400
+    conflicts: 0
+
+- id: suspension-with-unknown-target
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: bogus-suspension
+      rule_type: suspension
+      schedule: {}
+      target_rule_ids: [does-not-exist]
+  expect:
+    parking: allowed
+    missing_context: [rule_reference]
+
+- id: limit-with-unknown-placard-exemption
+  description: Limit may or may not bind (placard) → after the limit, conditional rather than prohibited.
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  vehicle: {accessible_parking_placard: true}
+  evidence_sufficient: true
+  rules:
+    - rule_id: one-hour
+      rule_type: maximum_stay
+      max_stay_minutes: 60
+      schedule: {windows: [{days: Mon-Sat, start: "08:00", end: "18:00"}]}
+  expect:
+    parking: conditional
+    must_leave_by: null
+    segments:
+      - "2026-12-07T10:00 2026-12-07T11:00 allowed not_required"
+      - "2026-12-07T11:00 2026-12-07T12:00 conditional not_required"
+
+- id: partial-evidence-with-later-prohibition
+  description: Unknown before a known prohibition → overall unknown, but the deadline is still reported.
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  rules:
+    - rule_id: noon-no-parking
+      rule_type: parking_prohibited
+      schedule: {windows: [{days: Mon, start: "11:00", end: "13:00"}]}
+  expect:
+    parking: unknown
+    payment: unknown
+    must_leave_by: "2026-12-07T11:00"
+    segments:
+      - "2026-12-07T10:00 2026-12-07T11:00 unknown unknown"
+      - "2026-12-07T11:00 2026-12-07T12:00 prohibited not_applicable"

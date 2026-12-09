@@ -1,0 +1,108 @@
+# Midnight, multi-day, and daylight-saving boundaries.
+# 2026-12-11 is a Friday. 2027-03-14 is US spring-forward (1h lost). 2026-11-01 is US fall-back (1h gained).
+
+- id: overnight-window-into-next-day
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-11T23:00", "2026-12-12T03:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: late-meter
+      rule_type: payment_required
+      schedule: {windows: [{days: Fri, start: "22:00", end: "02:00"}]}
+      price_per_hour: 400
+  expect:
+    payment: required
+    total_price_cents: 1200
+    segments:
+      - "2026-12-11T23:00 2026-12-12T02:00 allowed required"
+      - "2026-12-12T02:00 2026-12-12T03:00 allowed not_required"
+
+- id: overnight-window-started-previous-day
+  description: A Friday-night window still applies on Saturday 01:00 (window belongs to its start date).
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-12T01:00", "2026-12-12T03:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: late-meter
+      rule_type: payment_required
+      schedule: {windows: [{days: Fri, start: "22:00", end: "02:00"}]}
+      price_per_hour: 400
+  expect:
+    total_price_cents: 400
+    segments:
+      - "2026-12-12T01:00 2026-12-12T02:00 allowed required"
+      - "2026-12-12T02:00 2026-12-12T03:00 allowed not_required"
+
+- id: whole-day-window-ends-at-midnight
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T23:00", "2026-12-08T01:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: monday-all-day
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon, start: "00:00", end: "00:00"}]}
+      price_per_hour: 300
+  expect:
+    total_price_cents: 300
+    segments:
+      - "2026-12-07T23:00 2026-12-08T00:00 allowed required"
+      - "2026-12-08T00:00 2026-12-08T01:00 allowed not_required"
+
+- id: weekend-spanning-stay
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-12T17:00", "2026-12-14T10:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: meter
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 100
+  expect:
+    payment: required
+    total_price_cents: 200
+    recheck_at: "2026-12-12T18:00"
+    segments:
+      - "2026-12-12T17:00 2026-12-12T18:00 allowed required"
+      - "2026-12-12T18:00 2026-12-14T09:00 allowed not_required"
+      - "2026-12-14T09:00 2026-12-14T10:00 allowed required"
+
+- id: dst-spring-forward-charges-real-time
+  description: 00:00–06:00 local on spring-forward day is 5 real hours.
+  time_zone: America/New_York
+  stay: ["2027-03-14T00:00", "2027-03-14T06:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: night-meter
+      rule_type: payment_required
+      schedule: {windows: [{days: all, start: "00:00", end: "06:00"}]}
+      price_per_hour: 200
+  expect:
+    total_price_cents: 1000
+    segments: ["2027-03-14T00:00 2027-03-14T06:00 allowed required"]
+
+- id: dst-fall-back-charges-real-time
+  description: 00:00–06:00 local on fall-back day is 7 real hours.
+  time_zone: America/New_York
+  stay: ["2026-11-01T00:00", "2026-11-01T06:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: night-meter
+      rule_type: payment_required
+      schedule: {windows: [{days: all, start: "00:00", end: "06:00"}]}
+      price_per_hour: 200
+  expect:
+    total_price_cents: 1400
+
+- id: dst-limit-counts-real-minutes
+  description: A 2-hour limit from 00:30 on spring-forward day ends at 03:30 local (02:xx does not exist).
+  time_zone: America/New_York
+  stay: ["2027-03-14T00:30", "2027-03-14T05:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: two-hour
+      rule_type: maximum_stay
+      max_stay_minutes: 120
+      schedule: {}
+  expect:
+    parking: conditional
+    must_leave_by: "2027-03-14T03:30"

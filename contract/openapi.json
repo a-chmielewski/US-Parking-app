@@ -771,7 +771,10 @@
           "eligibility",
           "source_unavailable",
           "unsupported_area",
-          "conflict"
+          "conflict",
+          "incomplete_evidence",
+          "holiday_calendar",
+          "rule_reference"
         ],
         "title": "MissingContextKind"
       },

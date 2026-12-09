@@ -1,0 +1,216 @@
+# Time limits, permits, customer-only, loading zones, vehicle restrictions, placards. 2026-12-07 is a Monday.
+
+- id: time-limit-exceeded
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T14:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: two-hour
+      rule_type: maximum_stay
+      max_stay_minutes: 120
+      schedule: {windows: [{days: Mon-Sat, start: "08:00", end: "18:00"}]}
+  expect:
+    parking: conditional
+    payment: not_required
+    must_leave_by: "2026-12-07T12:00"
+    max_stay_minutes: 120
+    segments:
+      - "2026-12-07T10:00 2026-12-07T12:00 allowed not_required"
+      - "2026-12-07T12:00 2026-12-07T14:00 prohibited not_applicable"
+
+- id: time-limit-counts-from-window-start
+  description: Arrive before the limit window; the clock starts at 08:00 (documented assumption).
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T07:00", "2026-12-07T11:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: two-hour
+      rule_type: maximum_stay
+      max_stay_minutes: 120
+      schedule: {windows: [{days: Mon-Sat, start: "08:00", end: "18:00"}]}
+  expect:
+    must_leave_by: "2026-12-07T10:00"
+    segments:
+      - "2026-12-07T07:00 2026-12-07T08:00 allowed not_required"
+      - "2026-12-07T08:00 2026-12-07T10:00 allowed not_required"
+      - "2026-12-07T10:00 2026-12-07T11:00 prohibited not_applicable"
+
+- id: sf-permit-waives-limit-not-payment
+  description: "SFMTA: residential permit waives the time limit but not the meter (product brief §10)."
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T15:00"]
+  vehicle: {permits: ["area r"]}
+  evidence_sufficient: true
+  rules:
+    - rule_id: meter
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 300
+    - rule_id: two-hour-except-area-r
+      rule_type: maximum_stay
+      max_stay_minutes: 120
+      schedule: {windows: [{days: Mon-Sat, start: "08:00", end: "18:00"}]}
+      conditions: {exempt_permits: ["Area R"]}
+  expect:
+    parking: allowed
+    payment: required
+    total_price_cents: 1500
+    max_stay_minutes: null
+    must_leave_by: null
+
+- id: sf-no-permit-limit-applies
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T15:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: meter
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 300
+    - rule_id: two-hour-except-area-r
+      rule_type: maximum_stay
+      max_stay_minutes: 120
+      schedule: {windows: [{days: Mon-Sat, start: "08:00", end: "18:00"}]}
+      conditions: {exempt_permits: ["Area R"]}
+  expect:
+    parking: conditional
+    payment: required
+    must_leave_by: "2026-12-07T12:00"
+    total_price_cents: 600
+    segments:
+      - "2026-12-07T10:00 2026-12-07T12:00 allowed required"
+      - "2026-12-07T12:00 2026-12-07T15:00 prohibited not_applicable"
+
+- id: permit-only-without-permit
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: permit-a
+      rule_type: permit_required
+      schedule: {}
+      conditions: {exempt_permits: ["Area A"]}
+  expect:
+    parking: prohibited
+    payment: not_applicable
+
+- id: permit-only-with-permit
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  vehicle: {permits: ["Area A"]}
+  evidence_sufficient: true
+  rules:
+    - rule_id: permit-a
+      rule_type: permit_required
+      schedule: {}
+      conditions: {exempt_permits: ["Area A"]}
+  expect:
+    parking: allowed
+    payment: not_required
+
+- id: customer-only-status-unknown
+  description: Private lot customer-only parking; we don't know if the user is a customer → conditional, ask.
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: customers-only
+      rule_type: permit_required
+      schedule: {}
+      conditions: {customer_only: "Acme Market"}
+  expect:
+    parking: conditional
+    payment: not_required
+    missing_context: [eligibility]
+
+- id: customer-only-is-customer
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  vehicle: {customer_or_guest_of: "acme market"}
+  evidence_sufficient: true
+  rules:
+    - rule_id: customers-only
+      rule_type: permit_required
+      schedule: {}
+      conditions: {customer_only: "Acme Market"}
+  expect:
+    parking: allowed
+
+- id: loading-zone-passenger
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T11:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: loading
+      rule_type: loading_only
+      schedule: {windows: [{days: Mon-Fri, start: "07:00", end: "15:00"}]}
+  expect:
+    parking: prohibited
+
+- id: loading-zone-commercial
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T11:00"]
+  vehicle: {category: commercial}
+  evidence_sufficient: true
+  rules:
+    - rule_id: loading
+      rule_type: loading_only
+      schedule: {windows: [{days: Mon-Fri, start: "07:00", end: "15:00"}]}
+  expect:
+    parking: conditional
+
+- id: no-commercial-overnight-passenger-unaffected
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T22:00", "2026-12-07T23:00"]
+  evidence_sufficient: true
+  rules:
+    - rule_id: no-commercial
+      rule_type: vehicle_restricted
+      schedule: {windows: [{days: all, start: "21:00", end: "05:00"}]}
+      conditions: {applies_to_vehicle_categories: [commercial]}
+  expect:
+    parking: allowed
+
+- id: no-commercial-overnight-commercial
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T22:00", "2026-12-07T23:00"]
+  vehicle: {category: commercial}
+  evidence_sufficient: true
+  rules:
+    - rule_id: no-commercial
+      rule_type: vehicle_restricted
+      schedule: {windows: [{days: all, start: "21:00", end: "05:00"}]}
+      conditions: {applies_to_vehicle_categories: [commercial]}
+  expect:
+    parking: prohibited
+
+- id: placard-exemption-unknown
+  description: Placard held, but whether it exempts this meter is not established → conditional + ask.
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  vehicle: {accessible_parking_placard: true}
+  evidence_sufficient: true
+  rules:
+    - rule_id: meter
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 300
+  expect:
+    parking: allowed
+    payment: conditional
+    total_price_cents: null
+    missing_context: [eligibility]
+
+- id: placard-exemption-known
+  time_zone: America/Los_Angeles
+  stay: ["2026-12-07T10:00", "2026-12-07T12:00"]
+  vehicle: {accessible_parking_placard: true}
+  evidence_sufficient: true
+  rules:
+    - rule_id: meter
+      rule_type: payment_required
+      schedule: {windows: [{days: Mon-Sat, start: "09:00", end: "18:00"}]}
+      price_per_hour: 300
+      conditions: {exempt_with_accessible_placard: true}
+  expect:
+    payment: not_required

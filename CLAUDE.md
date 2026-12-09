@@ -11,11 +11,15 @@ do not present open choices as settled.
 
 - `backend/` — Python 3.13, FastAPI, Pydantic v2, managed with `uv`. Package `parking` under `backend/src/`.
   - `parking/domain/` — domain records (Request, Place, Evidence, Rule, Decision, Coverage, Source registry).
+  - `parking/engine/` — deterministic rule evaluation (no I/O, no model calls): schedule expansion,
+    vehicle binding, suspensions, time limits, stay segmentation. Assumptions are documented in module docstrings.
+  - `parking/evaluation/` — fixture-case loader/checker (`rule_cases.py`); later the labelled real-world harness.
   - `parking/api/` — HTTP routes. The Pydantic models are the authoritative API contract.
 - `contract/openapi.json` — exported OpenAPI schema; the mobile TS client is generated from it. Regenerate after any
   API/model change: `cd backend && uv run python scripts/export_openapi.py`.
 - `mobile/` — Expo + React Native + TypeScript (not yet scaffolded; milestone M3).
-- `fixtures/cases/` — hand-written rule-evaluation cases; `fixtures/photos/` — sign photos (not committed by default).
+- `fixtures/cases/*.yaml` — hand-written rule-evaluation cases (format in `rule_cases.py` docstring). Add a
+  case for every bug fixed or scenario supported; `fixtures/photos/` — sign photos (not committed by default).
 - `docs/` — briefs and design notes.
 
 ## Commands (from `backend/`)
@@ -46,6 +50,7 @@ do not present open choices as settled.
 ## Conventions
 
 - All datetimes are timezone-aware; naive datetimes are rejected at the model boundary.
+- Compare and subtract instants in UTC: Python uses wall-clock arithmetic for same-tzinfo datetimes (wrong across DST).
 - Distances in meters via PostGIS geography, never raw degrees.
 - Keep model providers and data-source adapters behind small interfaces so they are replaceable.
 - No secrets, precise locations, or images in logs. No license plates collected.

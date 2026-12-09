@@ -56,6 +56,9 @@ class MissingContextKind(StrEnum):
     SOURCE_UNAVAILABLE = "source_unavailable"
     UNSUPPORTED_AREA = "unsupported_area"
     CONFLICT = "conflict"
+    INCOMPLETE_EVIDENCE = "incomplete_evidence"
+    HOLIDAY_CALENDAR = "holiday_calendar"
+    RULE_REFERENCE = "rule_reference"
 
 
 class MissingContext(DomainModel):

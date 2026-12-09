@@ -3,7 +3,7 @@
 Photograph a parking sign, confirm where you parked and how long you'll stay, and get a clear answer:
 **may I park here** and **do I need to pay** — with the evidence and what's still uncertain.
 
-Status: M0 — repository, domain model, and mock API contract. No real extraction, data sources, or rule evaluation yet.
+Status: M1 — deterministic rule engine with fixture cases. The API still returns simulated results; no extraction or data sources yet.
 
 ## Roadmap
 
