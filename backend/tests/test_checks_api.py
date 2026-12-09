@@ -98,3 +98,16 @@ def test_missing_photo_id_is_reported(client):
     d = client.post("/v1/checks", json={"stay": STAY, "photos": [{"photo_id": "0" * 32}]}).json()
     assert d["answer_mode"] == "insufficient_evidence"
     assert any("not found" in m["detail"] for m in d["missing_context"])
+
+
+def test_cors_allows_expo_web_dev_origin(client):
+    r = client.options(
+        "/v1/checks",
+        headers={
+            "Origin": "http://localhost:8081",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,idempotency-key",
+        },
+    )
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] == "http://localhost:8081"

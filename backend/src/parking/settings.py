@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     extractor: Literal["fixture"] = "fixture"
     sign_cases_dir: Path = _REPO / "fixtures" / "signs"
     fixture_photos_dir: Path = _REPO / "fixtures" / "photos"
+    # Browser origins allowed to call the API (Expo web dev server on any local port). Native apps don't need CORS.
+    cors_origin_regex: str = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
 
 
 @lru_cache

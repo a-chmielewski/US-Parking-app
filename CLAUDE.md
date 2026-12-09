@@ -21,8 +21,9 @@ do not present open choices as settled.
   - `parking/evaluation/` — rule-case checker (`rule_cases.py`) and extraction-vs-label comparison (`extraction_eval.py`).
   - `parking/api/` — HTTP routes (`/v1/photos`, `/v1/checks`). The Pydantic models are the authoritative API contract.
 - `contract/openapi.json` — exported OpenAPI schema; the mobile TS client is generated from it. Regenerate after any
-  API/model change: `cd backend && uv run python scripts/export_openapi.py`.
-- `mobile/` — Expo + React Native + TypeScript (not yet scaffolded; milestone M3).
+  API/model change: `cd backend && uv run python scripts/export_openapi.py`, then `cd mobile && npm run gen:api`.
+- `mobile/` — Expo SDK 58 + React Native + TypeScript app (see `mobile/README.md` and `mobile/AGENTS.md`). API types
+  in `mobile/src/api/schema.ts` are generated (`npm run gen:api`); never edit them by hand.
 - `fixtures/cases/*.yaml` — hand-written rule-evaluation cases (format in `rule_cases.py` docstring). Add a
   case for every bug fixed or scenario supported.
 - `fixtures/signs/*.yaml` — labelled sign photos (format in `extraction/sign_cases.py`); record source URL and
