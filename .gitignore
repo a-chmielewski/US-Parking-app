@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Photos (may contain bystanders/plates; commit only reviewed, redacted samples explicitly)
+fixtures/photos/*
+!fixtures/photos/.gitkeep
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
